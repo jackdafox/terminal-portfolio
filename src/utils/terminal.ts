@@ -1,5 +1,65 @@
 import { Terminal as XTerm } from 'xterm';
 
+export const themes: Record<string, any> = {
+    default: {
+        background: '#121212',
+        foreground: '#e5e5e5',
+        cursor: '#e5e5e5',
+    },
+    mocha: {
+        background: '#1e1e2e',
+        foreground: '#cdd6f4',
+        cursor: '#f5e0dc',
+        black: '#45475a',
+        red: '#f38ba8',
+        green: '#a6e3a1',
+        yellow: '#f9e2af',
+        blue: '#89b4fa',
+        magenta: '#f5c2e7',
+        cyan: '#94e2d5',
+        white: '#bac2de',
+    },
+    macchiato: {
+        background: '#24273a',
+        foreground: '#cad3f5',
+        cursor: '#f4dbd6',
+        black: '#494d64',
+        red: '#ed8796',
+        green: '#a6da95',
+        yellow: '#eed49f',
+        blue: '#8aadf4',
+        magenta: '#f5bde6',
+        cyan: '#8bd5ca',
+        white: '#b8c0e0',
+    },
+    frappe: {
+        background: '#303446',
+        foreground: '#c6d0f5',
+        cursor: '#f2d5cf',
+        black: '#51576d',
+        red: '#e78284',
+        green: '#a6d189',
+        yellow: '#e5c890',
+        blue: '#8caaee',
+        magenta: '#f4b8e4',
+        cyan: '#81c8be',
+        white: '#b5bfe2',
+    },
+    latte: {
+        background: '#eff1f5',
+        foreground: '#4c4f69',
+        cursor: '#dc8a78',
+        black: '#bcc0cc',
+        red: '#d20f39',
+        green: '#40a02b',
+        yellow: '#df8e1d',
+        blue: '#1e66f5',
+        magenta: '#ea76cb',
+        cyan: '#179299',
+        white: '#acb0be',
+    }
+};
+
 export const color = (text: string, style: 'bold' | 'green' | 'cyan' | 'yellow' | 'blue' | 'gray' | 'magenta') => {
     const map = {
         bold: '\x1b[1m',
@@ -45,7 +105,9 @@ export const CV_LINK = "https://g8p7b7sjok.ufs.sh/f/Zqh06b1WVmYEZatcX3F1WVmYEdxS
 export const executeCommand = (term: XTerm, command: string) => {
     if (!command) return;
 
-    switch (command.toLowerCase()) {
+    const [cmd, ...args] = command.trim().split(' ');
+
+    switch (cmd.toLowerCase()) {
         case 'help':
         case 'ls':
             term.writeln('Available commands:');
@@ -56,8 +118,20 @@ export const executeCommand = (term: XTerm, command: string) => {
             term.writeln(`  ${color('achievements', 'cyan')} - View my achievements`);
             term.writeln(`  ${color('contact', 'cyan')}      - View my contact information`);
             term.writeln(`  ${color('cv', 'cyan')}           - View my curriculum vitae`);
+            term.writeln(`  ${color('theme', 'cyan')}        - Change terminal theme (e.g., theme mocha)`);
             term.writeln(`  ${color('whoami', 'cyan')}       - Display current user`);
             term.writeln(`  ${color('clear', 'cyan')}        - Clear the terminal screen`);
+            break;
+        case 'theme':
+            const themeName = args[0]?.toLowerCase();
+            if (!themeName || !themes[themeName]) {
+                term.writeln(`Usage: theme <name>`);
+                term.writeln(`Available themes: ${Object.keys(themes).join(', ')}`);
+            } else {
+                term.options.theme = themes[themeName];
+                document.body.style.backgroundColor = themes[themeName].background;
+                term.writeln(`Theme successfully changed to ${themeName}.`);
+            }
             break;
         case 'about':
             term.writeln(color('About Me', 'yellow'));
@@ -150,7 +224,7 @@ export const executeCommand = (term: XTerm, command: string) => {
             }, 800);
             break;
         default:
-            term.writeln(`command not found: ${command}`);
+            term.writeln(`command not found: ${cmd}`);
             term.writeln(`Type ${color('help', 'green')} for a list of available commands.`);
     }
 };

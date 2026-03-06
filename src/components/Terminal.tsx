@@ -2,7 +2,7 @@ import { Component, onMount, onCleanup } from 'solid-js';
 import { Terminal as XTerm } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
 import 'xterm/css/xterm.css';
-import { printWelcome, prompt, executeCommand } from '../utils/terminal';
+import { printWelcome, prompt, executeCommand, themes } from '../utils/terminal';
 
 const Terminal: Component = () => {
     let terminalRef!: HTMLDivElement;
@@ -12,13 +12,12 @@ const Terminal: Component = () => {
     onMount(() => {
         const getFontSize = () => window.innerWidth < 768 ? 13 : 15;
 
+        // initialize body with default theme background
+        document.body.style.backgroundColor = themes.default.background;
+
         term = new XTerm({
             cursorBlink: true,
-            theme: {
-                background: '#121212',
-                foreground: '#e5e5e5',
-                cursor: '#e5e5e5',
-            },
+            theme: themes.default,
             fontFamily: '"Fira Code", "Consolas", monospace',
             fontSize: getFontSize(),
             lineHeight: 1.2,
@@ -94,7 +93,6 @@ const Terminal: Component = () => {
             height: '100%',
             padding: '10px 20px',
             "box-sizing": 'border-box',
-            "background-color": "#121212",
             display: 'flex'
         }}>
             <div
