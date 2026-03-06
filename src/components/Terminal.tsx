@@ -46,6 +46,7 @@ const Terminal: Component = () => {
                 executeCommand(term, currentInput.trim());
                 currentInput = '';
                 prompt(term);
+                term.scrollToBottom();
             } else if (domEvent.key === 'Backspace') {
                 if (currentInput.length > 0) {
                     currentInput = currentInput.slice(0, -1);
@@ -55,14 +56,17 @@ const Terminal: Component = () => {
                 term.writeln('^C');
                 currentInput = '';
                 prompt(term);
+                term.scrollToBottom();
             } else if (domEvent.key === 'l' && domEvent.ctrlKey) {
                 term.clear();
                 currentInput = '';
                 printWelcome(term);
                 prompt(term);
+                term.scrollToBottom();
             } else if (printable) {
                 currentInput += key;
                 term.write(key);
+                term.scrollToBottom();
             }
         });
 
@@ -85,17 +89,22 @@ const Terminal: Component = () => {
     });
 
     return (
-        <div
-            ref={terminalRef}
-            style={{
-                width: '100%',
-                height: '100%',
-                overflow: 'hidden',
-                padding: '10px 20px',
-                "box-sizing": 'border-box',
-                "background-color": "#121212"
-            }}
-        />
+        <div style={{
+            width: '100%',
+            height: '100%',
+            padding: '10px 20px',
+            "box-sizing": 'border-box',
+            "background-color": "#121212",
+            display: 'flex'
+        }}>
+            <div
+                ref={terminalRef}
+                style={{
+                    flex: 1,
+                    overflow: 'hidden'
+                }}
+            />
+        </div>
     );
 };
 
