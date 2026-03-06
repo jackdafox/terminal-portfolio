@@ -27,6 +27,58 @@ const Terminal: Component = () => {
         term.writeln('Type "help" for a list of available commands.');
         term.write('\r\nuser@portfolio:~$ ');
 
+        let currentInput = '';
+
+        term.onKey(({ key, domEvent }) => {
+            const printable = !domEvent.altKey && !domEvent.ctrlKey && !domEvent.metaKey;
+
+            if (domEvent.keyCode === 13) {
+                // Enter key
+                term.write('\r\n');
+                processCommand(currentInput.trim());
+                currentInput = '';
+                term.write('user@portfolio:~$ ');
+            } else if (domEvent.keyCode === 8) {
+                // Backspace key
+                if (currentInput.length > 0) {
+                    currentInput = currentInput.slice(0, -1);
+                    term.write('\b \b');
+                }
+            } else if (printable) {
+                currentInput += key;
+                term.write(key);
+            }
+        });
+
+        const processCommand = (command: string) => {
+            if (!command) return;
+
+            switch (command.toLowerCase()) {
+                case 'help':
+                    term.writeln('Available commands:');
+                    term.writeln('  help    - Show this message');
+                    term.writeln('  clear   - Clear the terminal screen');
+                    term.writeln('  whoami  - Display current user');
+                    term.writeln('  cv      - View my curriculum vitae');
+                    break;
+                case 'clear':
+                    term.clear();
+                    break;
+                case 'whoami':
+                    term.writeln('guest');
+                    break;
+                case 'cv':
+                    term.writeln('Redirecting to CV...');
+                    // Provide a simulated delay or instant redirection depending on user preference
+                    setTimeout(() => {
+                        window.open('https://example.com/cv.pdf', '_blank'); // Replace with actual mechanism later if needed
+                    }, 500);
+                    break;
+                default:
+                    term.writeln(`command not found: ${command}`);
+            }
+        };
+
         const handleResize = () => {
             fitAddon.fit();
         };
