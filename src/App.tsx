@@ -1,9 +1,10 @@
 import type { Component } from 'solid-js';
+import Terminal from './components/Terminal';
 
 const App: Component = () => {
     return (
-        <div>
-            <p>Terminal Portfolio Initialized</p>
+        <div style={{ width: '100vw', height: '100vh', "background-color": "#1e1e1e" }}>
+            <Terminal />
         </div>
     );
 };
