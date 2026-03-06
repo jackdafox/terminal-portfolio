@@ -60,15 +60,23 @@ export const themes: Record<string, any> = {
     }
 };
 
-export const color = (text: string, style: 'bold' | 'green' | 'cyan' | 'yellow' | 'blue' | 'gray' | 'magenta') => {
+export const fonts: Record<string, string> = {
+    default: '"Fira Code", "Consolas", monospace',
+    courier: '"Courier New", Courier, monospace',
+    system: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+    comic: '"Comic Sans MS", "Comic Sans", cursive',
+};
+
+export const color = (text: string, style: 'bold' | 'green' | 'cyan' | 'yellow' | 'blue' | 'gray' | 'magenta' | 'red') => {
     const map = {
         bold: '\x1b[1m',
-        green: '\x1b[1;32m',
-        cyan: '\x1b[1;36m',
-        yellow: '\x1b[1;33m',
-        blue: '\x1b[1;34m',
-        magenta: '\x1b[1;35m',
-        gray: '\x1b[90m',
+        red: '\x1b[31m',
+        green: '\x1b[32m',
+        yellow: '\x1b[33m',
+        blue: '\x1b[34m',
+        magenta: '\x1b[35m',
+        cyan: '\x1b[36m',
+        gray: '\x1b[90m', // bright black
     };
     return `${map[style]}${text}\x1b[0m`;
 };
@@ -119,6 +127,7 @@ export const executeCommand = (term: XTerm, command: string) => {
             term.writeln(`  ${color('contact', 'cyan')}      - View my contact information`);
             term.writeln(`  ${color('cv', 'cyan')}           - View my curriculum vitae`);
             term.writeln(`  ${color('theme', 'cyan')}        - Change terminal theme (e.g., theme mocha)`);
+            term.writeln(`  ${color('font', 'cyan')}         - Change font family (e.g., font comic)`);
             term.writeln(`  ${color('whoami', 'cyan')}       - Display current user`);
             term.writeln(`  ${color('clear', 'cyan')}        - Clear the terminal screen`);
             break;
@@ -131,6 +140,18 @@ export const executeCommand = (term: XTerm, command: string) => {
                 term.options.theme = themes[themeName];
                 document.body.style.backgroundColor = themes[themeName].background;
                 term.writeln(`Theme successfully changed to ${themeName}.`);
+            }
+            break;
+        case 'font':
+            const fontName = args[0]?.toLowerCase();
+            if (!fontName || !fonts[fontName]) {
+                term.writeln(`Usage: font <name>`);
+                term.writeln(`Available fonts: ${Object.keys(fonts).join(', ')}`);
+            } else {
+                term.options.fontFamily = fonts[fontName];
+                // Force a resize to ensure AddonFit recalculates cell dimensions
+                window.dispatchEvent(new Event('resize'));
+                term.writeln(`Font successfully changed to ${fontName}.`);
             }
             break;
         case 'about':
