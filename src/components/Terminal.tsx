@@ -36,16 +36,49 @@ const Terminal: Component = () => {
         prompt(term);
 
         let currentInput = '';
+        let commandHistory: string[] = [];
+        let historyIndex = 0;
 
         term.onKey(({ key, domEvent }) => {
-            const printable = !domEvent.altKey && !domEvent.ctrlKey && !domEvent.metaKey && key.length === 1;
+            const isArrowKey = domEvent.key === 'ArrowUp' || domEvent.key === 'ArrowDown' || domEvent.key === 'ArrowLeft' || domEvent.key === 'ArrowRight';
+            const printable = !domEvent.altKey && !domEvent.ctrlKey && !domEvent.metaKey && key.length === 1 && !isArrowKey;
 
             if (domEvent.key === 'Enter') {
                 term.writeln('');
-                executeCommand(term, currentInput.trim());
+                const trimmedInput = currentInput.trim();
+                if (trimmedInput) {
+                    commandHistory.push(trimmedInput);
+                }
+                historyIndex = commandHistory.length;
+
+                executeCommand(term, trimmedInput);
                 currentInput = '';
                 prompt(term);
                 term.scrollToBottom();
+            } else if (domEvent.key === 'ArrowUp') {
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    // Clear current input from terminal
+                    for (let i = 0; i < currentInput.length; i++) {
+                        term.write('\b \b');
+                    }
+                    currentInput = commandHistory[historyIndex];
+                    term.write(currentInput);
+                }
+            } else if (domEvent.key === 'ArrowDown') {
+                if (historyIndex < commandHistory.length) {
+                    historyIndex++;
+                    // Clear current input from terminal
+                    for (let i = 0; i < currentInput.length; i++) {
+                        term.write('\b \b');
+                    }
+                    if (historyIndex === commandHistory.length) {
+                        currentInput = '';
+                    } else {
+                        currentInput = commandHistory[historyIndex];
+                        term.write(currentInput);
+                    }
+                }
             } else if (domEvent.key === 'Backspace') {
                 if (currentInput.length > 0) {
                     currentInput = currentInput.slice(0, -1);
@@ -54,6 +87,7 @@ const Terminal: Component = () => {
             } else if (domEvent.key === 'c' && domEvent.ctrlKey) {
                 term.writeln('^C');
                 currentInput = '';
+                historyIndex = commandHistory.length;
                 prompt(term);
                 term.scrollToBottom();
             } else if (domEvent.key === 'l' && domEvent.ctrlKey) {
